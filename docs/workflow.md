@@ -1,7 +1,7 @@
 # Current workflow
 
 For a full agent-run evaluation of any target project, follow the protocol in
-`README.md`: prefer `tools/evaluate_pipeline.py` for a consolidated run, or run
+[evaluation-and-roadmap.md](evaluation-and-roadmap.md): prefer `tools/evaluate_pipeline.py` for a consolidated run, or run
 the Python fact baseline, the Souffle backend, test generation, validation,
 coverage/evaluation, generator semantic-coverage reporting, mutation
 evaluation, and optional invariant/metamorphic/plateau lanes manually when you

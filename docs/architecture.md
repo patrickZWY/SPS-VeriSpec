@@ -48,6 +48,22 @@ baseline or `--engine souffle` for the full backend).
 - Extraction + per-model Souffle commands: [extraction-and-souffle.md](extraction-and-souffle.md)
 - The full evaluation protocol + roadmap: [evaluation-and-roadmap.md](evaluation-and-roadmap.md)
 
+## Tool inventory
+
+| Tool | Role |
+| --- | --- |
+| `tools/evaluate_pipeline.py` | orchestrated end-to-end runner |
+| `tools/run_static_analysis.py` | fact extraction plus Souffle analysis |
+| `tools/generate_pytest_from_properties.py` | conservative trusted test generation |
+| `tools/validate_generated_tests.py` | generated-suite validation and report |
+| `tools/evaluation_stats.py` | relation yield plus coverage summary |
+| `tools/generator_coverage.py` | discovered-vs-emitted semantic family coverage and strict-vs-weak family counts |
+| `tools/mutation_eval.py` | relation-guided mutation evaluation |
+| `tools/metamorphic_eval_static_analysis.py` | stability checks for selected derived relations under source/fact-preserving transforms |
+| `tools/mine_invariants.py` | quarantined structured-output invariant mining |
+| `tools/llm_candidate_generation.py` | quarantined plateau/LLM candidate lane |
+| `tools/local_llm_semantic_assist.py` | quarantined local-model proposal generator |
+
 ## The Souffle rule layers
 
 Each layer consumes the `.facts` from extraction (and the outputs of earlier
@@ -89,7 +105,7 @@ useful but still review-only. See [llm-rule-layer.md](llm-rule-layer.md).
 | `validation_requirements/` | target-specific disposable validation environments |
 | `docs/` | all project documentation (this directory) |
 | `type_checker_case_study/` | separate, self-contained case study (see [case-studies/type-checker.md](case-studies/type-checker.md)) |
-| `CutePetsBoston/`, `dacite/`, `transformers/` | vendored sample target projects |
+| `CutePetsBoston/`, `dacite/`, `transformers/` | sample target checkouts (gitignored; clone them locally) |
 
 ## Benchmarks
 

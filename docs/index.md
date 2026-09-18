@@ -6,7 +6,7 @@ quick start. This index is the map of everything else.
 ## Read in this order
 
 1. **[motivation.md](motivation.md)** — *why* the project exists: the
-   informal-to-formal loop between tests and theorems. (Local-only; gitignored.)
+   informal-to-formal loop between tests and theorems.
 2. **[architecture.md](architecture.md)** — *how* it fits together: the
    `facts -> rules -> tests` pipeline, the trusted-vs-quarantined split, and the
    directory map. The best single starting point for understanding the repo.
