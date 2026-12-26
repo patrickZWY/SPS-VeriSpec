@@ -1,0 +1,2 @@
+// Experimental extensions belong here. Keep the trusted definitions read-only.
+.include "projects/static_analysis/souffle_static_analysis/dataclass_schema_model.dl"

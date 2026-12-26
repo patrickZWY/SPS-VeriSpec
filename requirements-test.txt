@@ -1,0 +1,3 @@
+-r projects/concepts/requirements.txt
+pytest>=8
+hypothesis>=6

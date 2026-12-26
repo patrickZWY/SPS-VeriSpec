@@ -1,0 +1,29 @@
+[
+  {
+    "width": 6,
+    "marker": "!!",
+    "fixed": "none",
+    "induced": "recovered",
+    "raw": "s[:10].replace('a','!!')",
+    "status": "none",
+    "prompt_sha256": "88dabce3dd4500e7f8716e7a019b5d6d744a479b4565d0611282e77d685b1b11"
+  },
+  {
+    "width": 4,
+    "marker": " ...",
+    "fixed": "none",
+    "induced": "recovered",
+    "raw": "s[:10] + '...'",
+    "status": "none",
+    "prompt_sha256": "50d1e28960ea59b4b60b9e5cb281bf25bffcd396b04e0dba4e9d86e8e24c25ff"
+  },
+  {
+    "width": 7,
+    "marker": "…",
+    "fixed": "none",
+    "induced": "recovered",
+    "raw": "s[:10] + '…'",
+    "status": "none",
+    "prompt_sha256": "596bafea5bb216cc8f17d23a56d9f7a4c9f1cc248ff45e8e92a1f753c3c9865f"
+  }
+]

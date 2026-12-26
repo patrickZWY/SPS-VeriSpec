@@ -1,18 +1,19 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.hypothesis/
 .venv/
+.coverage
+.coverage.*
 
+# Optional sample checkouts. Never ignore the versioned replay suites.
+/shared/targets/*
+!/shared/targets/README.md
+/CutePetsBoston/
+/dacite/
+/transformers/
 
-CutePetsBoston/
-dacite/
-transformers/
-
-# Type-checker case study: transient Souffle work + large generated catalogs.
-type_checker_case_study/out/policy_work/
-type_checker_case_study/out/*.csv
-
-# Mutation-evaluation artifacts are regenerable; match the repo convention of
-# tracking only validation_report.md under generated_tests/.
-generated_tests/type_checker_case_study/mutation_eval.md
-generated_tests/type_checker_case_study/mutation_eval.json
+/projects/type_checker/out/policy_work/
+/projects/type_checker/out/*.csv
+/shared/generated_tests/type_checker/mutation_eval.md
+/shared/generated_tests/type_checker/mutation_eval.json

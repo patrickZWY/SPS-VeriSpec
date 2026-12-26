@@ -1,0 +1,989 @@
+[
+  {
+    "domain": "register",
+    "seed": 0,
+    "wide": "none",
+    "status": "no_gap",
+    "combined": "none"
+  },
+  {
+    "domain": "register",
+    "seed": 1,
+    "wide": "none",
+    "status": "no_gap",
+    "combined": "none"
+  },
+  {
+    "domain": "register",
+    "seed": 2,
+    "wide": "none",
+    "status": "no_gap",
+    "combined": "none"
+  },
+  {
+    "domain": "register",
+    "seed": 3,
+    "wide": "none",
+    "status": "no_gap",
+    "combined": "none"
+  },
+  {
+    "domain": "register",
+    "seed": 4,
+    "wide": "none",
+    "status": "no_gap",
+    "combined": "none"
+  },
+  {
+    "domain": "register",
+    "seed": 5,
+    "wide": "ambiguous",
+    "prompt_sha256": "10a7d8ae2bbccd31c2a327676f9151b805de2e0a4b99a1a5f5905ad53d379352",
+    "raw": "`s.lower()`",
+    "ms": 5764,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      "lower"
+    ],
+    "consistent_plans": 0,
+    "combined": "ambiguous"
+  },
+  {
+    "domain": "register",
+    "seed": 6,
+    "wide": "none",
+    "status": "no_gap",
+    "combined": "none"
+  },
+  {
+    "domain": "register",
+    "seed": 7,
+    "wide": "none",
+    "status": "no_gap",
+    "combined": "none"
+  },
+  {
+    "domain": "register",
+    "seed": 8,
+    "wide": "none",
+    "status": "no_gap",
+    "combined": "none"
+  },
+  {
+    "domain": "register",
+    "seed": 9,
+    "wide": "none",
+    "status": "no_gap",
+    "combined": "none"
+  },
+  {
+    "domain": "register",
+    "seed": 10,
+    "wide": "ambiguous",
+    "prompt_sha256": "d6a5049211ffcec8146e2faaf13491169bf22c961396b0de457f509c83f25d2d",
+    "raw": "s.strip().lower()",
+    "ms": 3159,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "recovered",
+    "chain": [
+      "strip",
+      "lower"
+    ],
+    "consistent_plans": 1,
+    "combined": "recovered"
+  },
+  {
+    "domain": "register",
+    "seed": 11,
+    "wide": "none",
+    "status": "no_gap",
+    "combined": "none"
+  },
+  {
+    "domain": "register",
+    "seed": 12,
+    "wide": "ambiguous",
+    "prompt_sha256": "3acfe2348118050390330f8b8ca8fa92c7d068ea989e08f3752c6dfaaf920b94",
+    "raw": "s.strip().lower()",
+    "ms": 3522,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "recovered",
+    "chain": [
+      "strip",
+      "lower"
+    ],
+    "consistent_plans": 1,
+    "combined": "recovered"
+  },
+  {
+    "domain": "register",
+    "seed": 13,
+    "wide": "recovered",
+    "prompt_sha256": "b71ba90addc5c988e8bdcb553d7f38c6aab88f5776e1680c1cdac415ae61dacb",
+    "raw": "s.strip().lower()",
+    "ms": 2560,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "recovered",
+    "chain": [
+      "strip",
+      "lower"
+    ],
+    "consistent_plans": 1,
+    "combined": "recovered"
+  },
+  {
+    "domain": "register",
+    "seed": 14,
+    "wide": "recovered",
+    "prompt_sha256": "50abb265ece2388b17d0bb61813b90e45f73e487ae0792f2a0ae2b94fe48cb74",
+    "raw": "s.strip().lower()",
+    "ms": 2358,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "recovered",
+    "chain": [
+      "strip",
+      "lower"
+    ],
+    "consistent_plans": 1,
+    "combined": "recovered"
+  },
+  {
+    "domain": "register",
+    "seed": 15,
+    "wide": "none",
+    "status": "no_gap",
+    "combined": "none"
+  },
+  {
+    "domain": "register",
+    "seed": 16,
+    "wide": "none",
+    "status": "no_gap",
+    "combined": "none"
+  },
+  {
+    "domain": "register",
+    "seed": 17,
+    "wide": "none",
+    "status": "no_gap",
+    "combined": "none"
+  },
+  {
+    "domain": "register",
+    "seed": 18,
+    "wide": "none",
+    "status": "no_gap",
+    "combined": "none"
+  },
+  {
+    "domain": "register",
+    "seed": 19,
+    "wide": "ambiguous",
+    "prompt_sha256": "4cb046731c8dabef3585a2439881503bb3fd729aa9af9de7a5036b81971132cf",
+    "raw": "s.strip().lower()",
+    "ms": 2756,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "recovered",
+    "chain": [
+      "strip",
+      "lower"
+    ],
+    "consistent_plans": 1,
+    "combined": "recovered"
+  },
+  {
+    "domain": "clip",
+    "seed": 0,
+    "wide": "ambiguous",
+    "prompt_sha256": "e1ec7a1b3d41eabb4e490f60359557e5ff6735af32aff2bb1051c17dc5e9018c",
+    "raw": "s[:10] + '...'",
+    "ms": 3990,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "take",
+        10
+      ],
+      [
+        "append",
+        "..."
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "ambiguous"
+  },
+  {
+    "domain": "clip",
+    "seed": 1,
+    "wide": "recovered",
+    "prompt_sha256": "7bc69151632263f31249cb396376920743de48bdcc7ee9436062b52fd7f23b90",
+    "raw": "s.strip().lower() + '...' if len(s) > 10 else s",
+    "ms": 3475,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "invalid",
+    "combined": "recovered"
+  },
+  {
+    "domain": "clip",
+    "seed": 2,
+    "wide": "recovered",
+    "prompt_sha256": "c8cf9bc592aa3bf764fe6e2a5e2668c36293106d1da2029cdd21a60d388670ce",
+    "raw": "s[:10] + '...'",
+    "ms": 2235,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "take",
+        10
+      ],
+      [
+        "append",
+        "..."
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "clip",
+    "seed": 3,
+    "wide": "recovered",
+    "prompt_sha256": "365c08b475d148162217caccafaa85ec3a08bf152aca2c0bb9439938f3573e90",
+    "raw": "s[:10] + '...'",
+    "ms": 2047,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "take",
+        10
+      ],
+      [
+        "append",
+        "..."
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "clip",
+    "seed": 4,
+    "wide": "ambiguous",
+    "prompt_sha256": "6c62db626ca4a04c56aa4dc0b058f3d0ae1e773077cdab09ecc1d08ab89c175d",
+    "raw": "s[:10] + '...'",
+    "ms": 2241,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "take",
+        10
+      ],
+      [
+        "append",
+        "..."
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "ambiguous"
+  },
+  {
+    "domain": "clip",
+    "seed": 5,
+    "wide": "recovered",
+    "prompt_sha256": "5986e1079e4aef49722c15bfdc5cdffb030a53c6d0d79d0134a81cb7e6f88be9",
+    "raw": "s[:10] + '...'",
+    "ms": 1898,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "take",
+        10
+      ],
+      [
+        "append",
+        "..."
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "clip",
+    "seed": 6,
+    "wide": "ambiguous",
+    "prompt_sha256": "daf5d1bd6ca6b9a67e54b77a1d03e0d6c45ae2ac2708db29c4d13be3ab839755",
+    "raw": "s[:10] + '...'",
+    "ms": 2093,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "take",
+        10
+      ],
+      [
+        "append",
+        "..."
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "ambiguous"
+  },
+  {
+    "domain": "clip",
+    "seed": 7,
+    "wide": "recovered",
+    "prompt_sha256": "fe24ba4fd94af308cb346a7383d61253fc69e840eb07132b2cfafd2501b164f7",
+    "raw": "s[:10] + '...'",
+    "ms": 2248,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "take",
+        10
+      ],
+      [
+        "append",
+        "..."
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "clip",
+    "seed": 8,
+    "wide": "ambiguous",
+    "prompt_sha256": "e5810ce0a6ddad61a9e9131537eca89ba59725dece99e3a6cced526aa68c8aa1",
+    "raw": "s[:10] + '...'",
+    "ms": 2224,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "take",
+        10
+      ],
+      [
+        "append",
+        "..."
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "ambiguous"
+  },
+  {
+    "domain": "clip",
+    "seed": 9,
+    "wide": "recovered",
+    "prompt_sha256": "aaa04080f0565b7f70457bca68ee90f509e06bdec2670000a1037ecf1c32f1fc",
+    "raw": "s[:10] + '...'",
+    "ms": 2029,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "take",
+        10
+      ],
+      [
+        "append",
+        "..."
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "clip",
+    "seed": 10,
+    "wide": "ambiguous",
+    "prompt_sha256": "06998b7f5572560d37cf8f93014c6b77e06b269779df7bea138ddb546f7d1aa5",
+    "raw": "s[:10] + '...'",
+    "ms": 2321,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "take",
+        10
+      ],
+      [
+        "append",
+        "..."
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "ambiguous"
+  },
+  {
+    "domain": "clip",
+    "seed": 11,
+    "wide": "ambiguous",
+    "prompt_sha256": "6878cfa05b71294ac6e664965105c827e56cedb4499f75808df42873a95b78ec",
+    "raw": "s[:10] + '...'",
+    "ms": 2197,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "take",
+        10
+      ],
+      [
+        "append",
+        "..."
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "ambiguous"
+  },
+  {
+    "domain": "clip",
+    "seed": 12,
+    "wide": "recovered",
+    "prompt_sha256": "d24f13c846f272e649e71319a67305a6a47dd1817287e8dae67a5c5cc7379347",
+    "raw": "s[:10] + '...'",
+    "ms": 2015,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "take",
+        10
+      ],
+      [
+        "append",
+        "..."
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "clip",
+    "seed": 13,
+    "wide": "ambiguous",
+    "prompt_sha256": "0f22d0e2b241360a7e0eb1113a319339468d36b768a3985bd02ebdc2933af3ec",
+    "raw": "s[:10] + '...'",
+    "ms": 2286,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "take",
+        10
+      ],
+      [
+        "append",
+        "..."
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "ambiguous"
+  },
+  {
+    "domain": "clip",
+    "seed": 14,
+    "wide": "recovered",
+    "prompt_sha256": "2db07461a55c7ed3d58d845015f50ce9e6aaaa66b3f12542de8582153dece662",
+    "raw": "s[:10] + '...'",
+    "ms": 2053,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "take",
+        10
+      ],
+      [
+        "append",
+        "..."
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "clip",
+    "seed": 15,
+    "wide": "ambiguous",
+    "prompt_sha256": "0ede9a30ba8e8ea17fd8d19245fb3eb72a1391adea5c3d6c00a98a9e376b933e",
+    "raw": "s.strip() + '...'",
+    "ms": 1913,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      "strip",
+      [
+        "append",
+        "..."
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "ambiguous"
+  },
+  {
+    "domain": "clip",
+    "seed": 16,
+    "wide": "ambiguous",
+    "prompt_sha256": "dfe0114f60fb7e7872b85c4ea139e0113419f39d5f164dfb8ae6dad2740d2b88",
+    "raw": "s[:10] + '...'",
+    "ms": 1963,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "take",
+        10
+      ],
+      [
+        "append",
+        "..."
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "ambiguous"
+  },
+  {
+    "domain": "clip",
+    "seed": 17,
+    "wide": "recovered",
+    "prompt_sha256": "6b0bebaea029b4637c7ab36e1bf7352dd6f52d0010027f5043de9d99c223541e",
+    "raw": "s[:10] + '...'",
+    "ms": 2388,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "take",
+        10
+      ],
+      [
+        "append",
+        "..."
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "clip",
+    "seed": 18,
+    "wide": "recovered",
+    "prompt_sha256": "2f1a7ad88d2cc3080123fc41cfa742d531abba62b56bb23f8f734bb426228b4e",
+    "raw": "s[:10] + '...'",
+    "ms": 2160,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "take",
+        10
+      ],
+      [
+        "append",
+        "..."
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "clip",
+    "seed": 19,
+    "wide": "ambiguous",
+    "prompt_sha256": "618b44ff77c8ee464e2715ff3d28cd460581a7b0ed4414e9a41c80dca89f0d76",
+    "raw": "s[:10] + '...'",
+    "ms": 2153,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "take",
+        10
+      ],
+      [
+        "append",
+        "..."
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "ambiguous"
+  },
+  {
+    "domain": "serialize",
+    "seed": 0,
+    "wide": "recovered",
+    "prompt_sha256": "68801ee93302c003dfb01624c406ed11662009ddabc21f43a04b7b40011e6a60",
+    "raw": "s.replace('%', '%25').replace('\\n', '%0A').replace('\\t', '%09').replace(' ', '%20')",
+    "ms": 6796,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "invalid",
+    "combined": "recovered"
+  },
+  {
+    "domain": "serialize",
+    "seed": 1,
+    "wide": "recovered",
+    "prompt_sha256": "76b04767e5ff5709c1bfbd915f8453de6e0d9a7dcedfd5f916c2e3ee3961e9a7",
+    "raw": "s.replace(' ', '%20')",
+    "ms": 2956,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "replace",
+        " ",
+        "%20"
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "serialize",
+    "seed": 2,
+    "wide": "recovered",
+    "prompt_sha256": "03353b244145269093b3973ec9ff63514710f28c7cb699e4632f4b823419297c",
+    "raw": "s.replace('%', '%25')",
+    "ms": 2435,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "replace",
+        "%",
+        "%25"
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "serialize",
+    "seed": 3,
+    "wide": "recovered",
+    "prompt_sha256": "4baa31d95473478a0cd7081eb33c04d8a8f6c79ba9b115807a025bb9c03bd01f",
+    "raw": "s.replace(',', '%2C')",
+    "ms": 2914,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "replace",
+        ",",
+        "%2C"
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "serialize",
+    "seed": 4,
+    "wide": "recovered",
+    "prompt_sha256": "76c005a4a96ab325d8c752a459cfa70744616fdcc6211492ae0765bbb3d7d82e",
+    "raw": "s.strip().replace(' ', '%20')",
+    "ms": 3561,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      "strip",
+      [
+        "replace",
+        " ",
+        "%20"
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "serialize",
+    "seed": 5,
+    "wide": "recovered",
+    "prompt_sha256": "1e3b10641ccbc6d6101a74cc02c7187cfcd3ebaf38fb40df3b7cb48b27c78feb",
+    "raw": "s.replace(',', '%2C')",
+    "ms": 2853,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "replace",
+        ",",
+        "%2C"
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "serialize",
+    "seed": 6,
+    "wide": "recovered",
+    "prompt_sha256": "cbf42d208b5e2a67a541ff35c0cbfc3ce74f1403f759dc13063c841def5c1da6",
+    "raw": "s.replace(',', '%2C')",
+    "ms": 2834,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "replace",
+        ",",
+        "%2C"
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "serialize",
+    "seed": 7,
+    "wide": "recovered",
+    "prompt_sha256": "c30cc80e84b23ada52e84da108983f23049ca7ffbcfebadb2fd65f1a87e4f334",
+    "raw": "s.replace('%', '%25')",
+    "ms": 3311,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "replace",
+        "%",
+        "%25"
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "serialize",
+    "seed": 8,
+    "wide": "recovered",
+    "prompt_sha256": "2547f0c6957e47f44f5163b469f21fea925fd35e18a1fea1ae6307a9f9dbd576",
+    "raw": "s.replace('%', '%25')",
+    "ms": 2871,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "replace",
+        "%",
+        "%25"
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "serialize",
+    "seed": 9,
+    "wide": "recovered",
+    "prompt_sha256": "2a37753150f0a7a1f462e1fbdc9f9d82c2276eca0972928ac7ee59e8d61be0b8",
+    "raw": "s.replace(',', '%2C')",
+    "ms": 2735,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "replace",
+        ",",
+        "%2C"
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "serialize",
+    "seed": 10,
+    "wide": "recovered",
+    "prompt_sha256": "cfe99868ebc5b503f94d1e19e0d6b20e587a599b01af9aaa54b257d60baf88a6",
+    "raw": "s.replace(',', '%2C')",
+    "ms": 3068,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "replace",
+        ",",
+        "%2C"
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "serialize",
+    "seed": 11,
+    "wide": "recovered",
+    "prompt_sha256": "f1132d8f5eb0c4940330a8f0c75c9189b2d94e556529b205112e4cc138d4a299",
+    "raw": "s.strip().replace(',', '%2C')",
+    "ms": 2456,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      "strip",
+      [
+        "replace",
+        ",",
+        "%2C"
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "serialize",
+    "seed": 12,
+    "wide": "recovered",
+    "prompt_sha256": "b515238e8860a99b5c7548343bdd98d4b3ae9471a10f51b372caf7585311d15d",
+    "raw": "s.replace('%', '%25')",
+    "ms": 2768,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "replace",
+        "%",
+        "%25"
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "serialize",
+    "seed": 13,
+    "wide": "recovered",
+    "prompt_sha256": "b2c8054abff2e88ad6e9c071d0b138e58a79dd001df289f08430a2f67ffb344d",
+    "raw": "s.strip().replace(' ', '%20').replace(',', '%2C')",
+    "ms": 3915,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "invalid",
+    "combined": "recovered"
+  },
+  {
+    "domain": "serialize",
+    "seed": 14,
+    "wide": "recovered",
+    "prompt_sha256": "d111a6668afc3c37c1badcee20443c1b23658da585e5364c124c3a1a2d998b13",
+    "raw": "s.replace(',', '%2C')",
+    "ms": 2815,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "replace",
+        ",",
+        "%2C"
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "serialize",
+    "seed": 15,
+    "wide": "recovered",
+    "prompt_sha256": "4d30ffc65fd4a02a4fdc8e020f111ed88eb6a3c8fc0ada37a33ac0d6a127eebc",
+    "raw": "s.strip().replace(' ', '%20')",
+    "ms": 3073,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      "strip",
+      [
+        "replace",
+        " ",
+        "%20"
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "serialize",
+    "seed": 16,
+    "wide": "recovered",
+    "prompt_sha256": "0051c29919f0791fa714877e4924bbc14357f1ca117dfb5a2c92137085862c94",
+    "raw": "s.replace(',', '%2C').strip()",
+    "ms": 3290,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "replace",
+        ",",
+        "%2C"
+      ],
+      "strip"
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "serialize",
+    "seed": 17,
+    "wide": "recovered",
+    "prompt_sha256": "c7f8f26ae5e52249d3878c3d27db1a68d191cfb34ac1f1c8a6c66a7b0762c2c9",
+    "raw": "s.replace('%', '%25')",
+    "ms": 3463,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "replace",
+        "%",
+        "%25"
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "serialize",
+    "seed": 18,
+    "wide": "recovered",
+    "prompt_sha256": "4cd0d0adb552530518740871ceac38ff5b4d79b217d332d46c7f376dab651f08",
+    "raw": "s.replace(',', '%2C')",
+    "ms": 4034,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "replace",
+        ",",
+        "%2C"
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  },
+  {
+    "domain": "serialize",
+    "seed": 19,
+    "wide": "recovered",
+    "prompt_sha256": "a8c19667ad94914f85f8ff6f9c12b677d72942c2bf6594a2525c263453093829",
+    "raw": "s.replace(',', '%2C')",
+    "ms": 5075,
+    "model": "qwen2.5-coder-3b-instruct-q4_k_m",
+    "status": "none",
+    "chain": [
+      [
+        "replace",
+        ",",
+        "%2C"
+      ]
+    ],
+    "consistent_plans": 0,
+    "combined": "recovered"
+  }
+]
