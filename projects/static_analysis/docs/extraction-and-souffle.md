@@ -80,7 +80,7 @@ static-analysis facts without attempting a full Souffle translation of an entire
 Python program.
 
 For agent-run project evaluations, follow the full reporting protocol in
-`README.md`: prefer `projects/static_analysis/tools/evaluate_pipeline.py` for a consolidated run, or run
+[evaluation-and-roadmap.md](evaluation-and-roadmap.md): prefer `projects/static_analysis/tools/evaluate_pipeline.py` for a consolidated run, or run
 the Python fact baseline, the Souffle backend, test generation, validation,
 coverage/evaluation, generator semantic-coverage measurement, mutation
 evaluation, and optional invariant/metamorphic lanes manually when you need

@@ -48,6 +48,22 @@ baseline or `--engine souffle` for the full backend).
 - Extraction + per-model Souffle commands: [extraction-and-souffle.md](extraction-and-souffle.md)
 - The full evaluation protocol + roadmap: [evaluation-and-roadmap.md](evaluation-and-roadmap.md)
 
+## Tool inventory
+
+| Tool | Role |
+| --- | --- |
+| `projects/static_analysis/tools/evaluate_pipeline.py` | orchestrated end-to-end runner |
+| `projects/static_analysis/tools/run_static_analysis.py` | fact extraction plus Souffle analysis |
+| `projects/static_analysis/tools/generate_pytest_from_properties.py` | conservative trusted test generation |
+| `projects/static_analysis/tools/validate_generated_tests.py` | generated-suite validation and report |
+| `projects/static_analysis/tools/evaluation_stats.py` | relation yield plus coverage summary |
+| `projects/static_analysis/tools/generator_coverage.py` | discovered-vs-emitted semantic family coverage and strict-vs-weak family counts |
+| `projects/static_analysis/tools/mutation_eval.py` | relation-guided mutation evaluation |
+| `projects/static_analysis/tools/metamorphic_eval_static_analysis.py` | stability checks for selected derived relations under source/fact-preserving transforms |
+| `projects/static_analysis/tools/mine_invariants.py` | quarantined structured-output invariant mining |
+| `projects/static_analysis/tools/llm_candidate_generation.py` | quarantined plateau/LLM candidate lane |
+| `projects/static_analysis/tools/local_llm_semantic_assist.py` | quarantined local-model proposal generator |
+
 ## The Souffle rule layers
 
 Each layer consumes the `.facts` from extraction (and the outputs of earlier
@@ -87,9 +103,9 @@ useful but still review-only. See [llm-rule-layer.md](llm-rule-layer.md).
 | `projects/static_analysis/tests/` | tests for the Python tooling |
 | `shared/generated_tests/` | generated artifacts from prior runs |
 | `projects/static_analysis/validation_requirements/` | target-specific disposable validation environments |
-| `docs/` | all project documentation (this directory) |
+| `projects/static_analysis/docs/` | static analysis documentation |
 | `projects/type_checker/` | separate, self-contained case study (see [case-studies/type-checker.md](case-studies/type-checker.md)) |
-| `shared/targets/CutePetsBoston/`, `shared/targets/dacite/`, `shared/targets/transformers/` | optional external target projects |
+| `shared/targets/CutePetsBoston/`, `shared/targets/dacite/`, `shared/targets/transformers/` | optional local checkouts ignored by Git |
 
 ## Benchmarks
 
