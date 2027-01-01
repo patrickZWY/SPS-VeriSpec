@@ -35,3 +35,21 @@ known case and report it separately. Reuse all previous controls.
   witnesses. Separate sound, wrong and mixed sets. A wrong set has no member
   matching all evaluation inputs. Report challenge outcomes separately from
   the cost of finding the initial agreement.
+
+## Follow-up protocol
+
+After observing the first eight formats, we added three ways to concentrate
+mutations in four inputs. Shuffle the same 21 insertion tokens by seed and
+partition them round-robin into four groups. Insert one group at the middle
+of the first long example. Compare the following inputs in the same order.
+
+- **Single** uses only each group's first token.
+- **Repeated** repeats its first character to match the group's full length.
+- **Packed** inserts the whole group.
+
+Stop on the first contradiction that eliminates every survivor. The primary
+follow-up compares packed and repeated at four answers. We evaluate these
+policies on the known tasks and a second, separately authored panel of six
+conditional formats. We fixed the edit policies before inspecting the second
+panel. Report those results separately. Answer counts measure calls only.
+A packed question may be harder for a human to answer.

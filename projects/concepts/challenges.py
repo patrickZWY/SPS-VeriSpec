@@ -9,17 +9,38 @@ from .strategies import features
 
 POLICIES = ("random", "novelty", "branch")
 POOLS = ("sample", "expanded")
+TOKENS = ("a", "A", "0", "7", "é", "ß", "🙂", " ", "  ", "\t", "\n",
+                  ",", "%", ".", "-", "!", "_", "/", ":", "@", "'")
+EDITS = ("single", "repeated", "packed")
 
 
 def mutations(anchor: Case):
     """Generic one-edit variants of a purchased long string."""
     s = anchor[0].strip()
-    for token in ("a", "A", "0", "7", "é", "ß", "🙂", " ", "  ", "\t", "\n",
-                  ",", "%", ".", "-", "!", "_", "/", ":", "@", "'"):
+    for token in TOKENS:
         for i in (0, len(s) // 2, len(s)):
             yield (s[:i] + token + s[i:],)
     for text in (s.upper(), s.lower(), s[::-1], s * 2, " " + s + " ", s[:1] * len(s)):
         yield (text,)
+
+
+def edits(anchor: Case, method: str, seed: int) -> list[Case]:
+    """Four ordered insertion challenges with matched positions and token draws."""
+    if method not in EDITS:
+        raise ValueError("Unknown edit")
+    tokens = list(TOKENS)
+    Random(seed).shuffle(tokens)
+    s = anchor[0].strip()
+    middle = len(s) // 2
+    result = []
+    for i in range(4):
+        block = "".join(tokens[i::4])
+        if method == "single":
+            block = tokens[i]
+        elif method == "repeated":
+            block = tokens[i][0] * len(block)
+        result.append((s[:middle] + block + s[middle:],))
+    return result
 
 
 def candidates(sample, purchased, pool, seed):
