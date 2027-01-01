@@ -34,6 +34,10 @@ def explore(data, strategy, answer):
     return steps
 
 
+class CleanControlMismatch(AssertionError):
+    """A recorded expectation disagrees with the independently implemented control."""
+
+
 def assess(domain, steps):
     """The full trace is frozen before any exposure to the evaluation programs."""
     name = domain.name
@@ -41,7 +45,7 @@ def assess(domain, steps):
     for step in steps:
         pair = step["input"], step["expected"]
         if domain.trace(pair[0], CLEAN_PLANS[name])[-1] != pair[1]:
-            raise AssertionError("Failure on independently implemented clean control")
+            raise CleanControlMismatch("Failure on independently implemented clean control")
         found = set(detected(name, [pair]))
         step["new"] = sorted(found - killed)
         killed |= found
