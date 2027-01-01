@@ -18,6 +18,9 @@ answers during scoring. Here a faulty program supplies the labels. If exactly
 one candidate survives, it teaches the next generation. We freeze the entire
 chain before running the audit, independent replay or recovery experiments.
 
+The [limited-oracle follow-up](PARTIAL_ORACLE.md) tests how much these
+recoveries depend on trusted answers and on the correct rule being available.
+
 ## How a local bug became a general rule
 
 In the [registration run with seed 2 and fault `ascii`](results/bootstrap.csv),
