@@ -17,3 +17,12 @@ __pycache__/
 /projects/type_checker/out/*.csv
 /shared/generated_tests/type_checker/mutation_eval.md
 /shared/generated_tests/type_checker/mutation_eval.json
+
+# Keep local configuration and private keys out of commits.
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx

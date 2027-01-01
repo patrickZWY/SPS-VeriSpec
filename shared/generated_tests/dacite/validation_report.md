@@ -1,7 +1,7 @@
 # Generated Test Validation Report
 
-- Generated tests: `/Users/zhengwangyuan/repos/SPS-VeriSpec/generated_tests/dacite`
-- Target project: `/Users/zhengwangyuan/repos/SPS-VeriSpec/dacite`
+- Generated tests: `shared/generated_tests/dacite`
+- Target project: `shared/targets/dacite`
 - Return code: `0`
 - Passed: 3
 - Failed: 0
@@ -13,7 +13,7 @@
 ## Command
 
 ```bash
-/Users/zhengwangyuan/repos/SPS-VeriSpec/.venv/bin/python -m pytest -q /Users/zhengwangyuan/repos/SPS-VeriSpec/generated_tests/dacite
+python -m pytest -q shared/generated_tests/dacite
 ```
 
 ## Pytest Output

@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from shared.paths import ROOT, STATIC_ANALYSIS, TARGETS
+from shared.report_privacy import redact_home_paths
 
 PUBLIC_DIR = Path(__file__).resolve().parent / "public"
 
@@ -202,7 +203,7 @@ def read_text(relative_path: str) -> str:
     path = safe_repo_path(relative_path)
     if not path.exists() or not path.is_file():
         return ""
-    return path.read_text(encoding="utf-8", errors="replace")
+    return redact_home_paths(path.read_text(encoding="utf-8", errors="replace"))
 
 
 def excerpt(text: str, *, max_chars: int = 1400) -> str:

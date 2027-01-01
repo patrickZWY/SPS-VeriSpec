@@ -12,6 +12,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from projects.static_analysis.tools.oracle_synthesis import update_manifest_validation
+from shared.report_privacy import redact_home_paths
 
 
 def parse_args() -> argparse.Namespace:
@@ -72,7 +73,25 @@ def write_report(
     oracle_manifest: Path | None = None,
     oracle_classification: str | None = None,
 ) -> None:
-    clipped_output = output[-12000:]
+    # Only change the report. Pytest needs the original paths and executable.
+    replacements = {str(ROOT): "."}
+    for source, label in (
+        (generated_tests_dir, "$GENERATED_TESTS"),
+        (target_project, "$TARGET_PROJECT"),
+        (oracle_manifest, "$ORACLE_MANIFEST"),
+    ):
+        if source and source.anchor and source.parent != source and not source.is_relative_to(ROOT):
+            replacements[str(source)] = label
+
+    # Prefer a nested manifest or suite over the directory containing it.
+    prefixes = sorted(replacements, key=len, reverse=True)
+    pattern = re.compile("|".join(map(re.escape, prefixes)))
+
+    def portable(text: str) -> str:
+        return redact_home_paths(pattern.sub(lambda match: replacements[match[0]], text))
+
+    # Redact before truncating so the cut cannot expose part of a username.
+    clipped_output = portable(output)[-12000:]
     lines = [
         "# Generated Test Validation Report",
         "",
@@ -100,18 +119,16 @@ def write_report(
             "## Command",
             "",
             "```bash",
-            " ".join(command),
+            " ".join(["python", *command[1:]]),
             "```",
             "",
             "## Pytest Output",
             "",
             "```text",
-            clipped_output,
-            "```",
-            "",
         ]
     )
-    path.write_text("\n".join(lines), encoding="utf-8")
+    report = portable("\n".join(lines))
+    path.write_text(f"{report}\n{clipped_output}\n```\n", encoding="utf-8")
 
 
 def classify_oracle_validation(returncode: int, counts: dict[str, int]) -> tuple[str, str]:

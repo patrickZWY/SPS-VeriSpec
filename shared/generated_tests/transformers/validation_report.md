@@ -1,7 +1,7 @@
 # Generated Test Validation Report
 
-- Generated tests: `/Users/zhengwangyuan/repos/SPS-VeriSpec/generated_tests/transformers`
-- Target project: `/Users/zhengwangyuan/repos/SPS-VeriSpec/transformers/src`
+- Generated tests: `shared/generated_tests/transformers`
+- Target project: `shared/targets/transformers/src`
 - Return code: `0`
 - Passed: 0
 - Failed: 0
@@ -13,7 +13,7 @@
 ## Command
 
 ```bash
-/Users/zhengwangyuan/repos/SPS-VeriSpec/.venv/bin/python -m pytest -q /Users/zhengwangyuan/repos/SPS-VeriSpec/generated_tests/transformers -rs
+python -m pytest -q shared/generated_tests/transformers -rs
 ```
 
 ## Pytest Output

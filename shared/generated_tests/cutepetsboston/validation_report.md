@@ -1,7 +1,7 @@
 # Generated Test Validation Report
 
-- Generated tests: `/Users/zhengwangyuan/repos/SPS-VeriSpec/generated_tests/cutepetsboston`
-- Target project: `/Users/zhengwangyuan/repos/SPS-VeriSpec/CutePetsBoston`
+- Generated tests: `shared/generated_tests/cutepetsboston`
+- Target project: `shared/targets/CutePetsBoston`
 - Return code: `0`
 - Passed: 73
 - Failed: 0
@@ -13,7 +13,7 @@
 ## Command
 
 ```bash
-/Users/zhengwangyuan/repos/SPS-VeriSpec/.venv/bin/python -m pytest -q /Users/zhengwangyuan/repos/SPS-VeriSpec/generated_tests/cutepetsboston
+python -m pytest -q shared/generated_tests/cutepetsboston
 ```
 
 ## Pytest Output

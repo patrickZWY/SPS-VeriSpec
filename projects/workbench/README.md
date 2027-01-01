@@ -16,17 +16,21 @@ Equivalent wrapper:
 bash projects/workbench/scripts/run_demo_agent.sh --port 8765
 ```
 
-For a scheduled public walkthrough, use the dedicated SPS tunnel. Do not reuse
-the TLA-Finance tunnel for SPS, because one named tunnel can otherwise route the
-wrong local app behind the other frontdoor.
+For scheduled public walkthroughs, use a dedicated Cloudflare tunnel. Set
+`SPS_AGENT_TUNNEL` to the name of your configured tunnel. The wrapper exits
+before invoking `cloudflared` if the name is missing or blank. By default it
+connects to the loopback service on port 8765. Set `SPS_AGENT_ORIGIN` to use
+a different local service URL.
+
+Replace the example tunnel name before running the wrapper.
 
 ```bash
-bash projects/workbench/scripts/run_demo_tunnel.sh
+SPS_AGENT_TUNNEL=example-workbench bash projects/workbench/scripts/run_demo_tunnel.sh
 ```
 
-The public default is deterministic replay. `POST /api/run` accepts only local
-requests and only allowlisted case ids; v1 does not accept arbitrary uploads or
-user-provided project paths.
+Public visitors can browse recorded results. `POST /api/run` accepts only
+local requests for allowlisted case IDs. It accepts no uploads or project
+paths.
 
 ## Local LLM Semantic Assist
 
@@ -79,18 +83,13 @@ promotion.
 - `projects/static_analysis/tools/local_llm_semantic_assist.py`: optional local-model proposal generator
   for quarantined semantic test candidates.
 
-## Deployment Shape
+## Example deployment
 
-This matches the TLA-Finance live-demo pattern:
+Keep the FastAPI service bound to loopback. During a walkthrough, the tunnel
+can connect the local service to a public reverse proxy. For example, a proxy
+at `workbench.example.org` could forward traffic to `replay.example.org`.
+Both names are reserved examples. Keep the actual deployment configuration
+outside the repository.
 
-- local FastAPI service binds to loopback;
-- the `sps-verispec-demo` Cloudflare tunnel points at the local service during
-  scheduled walkthroughs;
-- the public frontdoor can proxy `sps-demo.zhengwangyuan-patrick.com` to
-  `live-sps-demo.zhengwangyuan-patrick.com`;
-- when the tunnel is down, the frontdoor should return an offline page that
-  says live SPS-VeriSpec analysis requires a scheduled local run.
-
-Replay remains the default public experience. Live execution is deliberately
-reserved for scheduled walkthroughs because dependency setup and target size vary
-by case.
+When the tunnel is down, the proxy should serve an offline page explaining
+that live analysis requires a scheduled local run.

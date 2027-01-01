@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import shutil
+import subprocess
 import sys
 import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from projects.workbench.sps_agent.cases import (
     CASE_MANIFEST,
@@ -81,6 +84,18 @@ class SpsAgentWorkbenchTests(unittest.TestCase):
         with self.assertRaises(CaseNotFound):
             artifact_text("cutepetsboston", "../README.md")
 
+    def test_replay_redacts_legacy_reports_before_returning_excerpts_and_full_text(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            old = Path(tmp) / "legacy.md"
+            old.write_text("- Passed: 5\n/" + "Users/sample-user/run.log\n", encoding="utf-8")
+            with patch("projects.workbench.sps_agent.cases.safe_repo_path", return_value=old):
+                detail = case_detail("dacite")
+                _, full_text = artifact_text("dacite", "validation_report")
+            self.assertEqual(detail["metrics"]["validation"]["passed"], 5)
+            self.assertNotIn("sample-user", str(detail))
+            self.assertNotIn("sample-user", full_text)
+            self.assertIn("~/run.log", full_text)
+
     def test_live_run_rejects_non_allowlisted_targets(self) -> None:
         with self.assertRaises(LiveRunRejected):
             run_live_case("transformers")
@@ -88,8 +103,43 @@ class SpsAgentWorkbenchTests(unittest.TestCase):
     def test_live_run_host_guard_rejects_tunneled_hosts(self) -> None:
         self.assertTrue(is_local_request("127.0.0.1", "127.0.0.1:8765"))
         self.assertTrue(is_local_request("::1", "[::1]:8765"))
-        self.assertFalse(is_local_request("127.0.0.1", "sps-demo.zhengwangyuan-patrick.com"))
+        self.assertFalse(is_local_request("127.0.0.1", "workbench.example.org"))
         self.assertFalse(is_local_request("203.0.113.10", "127.0.0.1:8765"))
+
+    def test_tunnel_requires_an_explicit_name(self) -> None:
+        bash = shutil.which("bash")
+        if not bash:
+            self.skipTest("The tunnel wrapper requires Bash")
+        wrapper = ROOT / "projects/workbench/scripts/run_demo_tunnel.sh"
+        with tempfile.TemporaryDirectory() as tmp:
+            # The wrapper can only resolve the stub, even on configured hosts.
+            stub = Path(tmp) / "cloudflared"
+            stub.write_text("#!/bin/sh\nprintf '%s\\n' \"$@\"\n", encoding="utf-8")
+            stub.chmod(0o700)
+
+            def invoke(**settings: str) -> subprocess.CompletedProcess[str]:
+                return subprocess.run(
+                    [bash, str(wrapper)],
+                    env={"PATH": tmp, **settings},
+                    capture_output=True,
+                    text=True,
+                    timeout=5,
+                )
+
+            for settings in ({}, {"SPS_AGENT_TUNNEL": ""}, {"SPS_AGENT_TUNNEL": "  "}):
+                with self.subTest(settings=settings):
+                    result = invoke(**settings)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("SPS_AGENT_TUNNEL", result.stderr)
+                    self.assertEqual(result.stdout, "")
+
+            origin = "http://127.0.0.1:9000"
+            result = invoke(SPS_AGENT_TUNNEL="example-workbench", SPS_AGENT_ORIGIN=origin)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(
+                result.stdout.splitlines(),
+                ["tunnel", "run", "--url", origin, "example-workbench"],
+            )
 
     def test_command_timeout_and_output_truncation(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

@@ -13,5 +13,14 @@ their owner. Use a scratch work directory for new runs. Direct generators can
 write to `shared/generated_tests/` by default, so use `--output-dir` when
 comparing a fresh run with a recorded suite.
 
-Checked-in validation logs preserve the commands and machine paths from the
-original runs. For current commands use the [project guides](../README.md).
+## Publishing reports
+
+The recorded validation reports preserve test results. Their commands use the
+current repository layout and `python` for the interpreter. New reports use
+relative paths inside the repository. External inputs appear as
+`$GENERATED_TESTS`, `$TARGET_PROJECT` and `$ORACLE_MANIFEST`.
+
+Keep secrets out of pytest arguments and output. Review the report before
+publishing it. From the repository root, run `python3 -m shared.report_privacy`
+to check tracked files for user profile paths. The [privacy workflow](../.github/workflows/privacy.yml)
+also runs detect-secrets on pushes and pull requests.

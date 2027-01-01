@@ -1,7 +1,7 @@
 # Generated Test Validation Report
 
-- Generated tests: `/Users/zhengwangyuan/repos/SPS-VeriSpec/generated_tests/type_checker_case_study`
-- Target project: `/Users/zhengwangyuan/repos/SPS-VeriSpec`
+- Generated tests: `shared/generated_tests/type_checker`
+- Target project: `.`
 - Return code: `0`
 - Passed: 75
 - Failed: 0
@@ -13,7 +13,7 @@
 ## Command
 
 ```bash
-/Users/zhengwangyuan/repos/SPS-VeriSpec/.venv/bin/python -m pytest -q /Users/zhengwangyuan/repos/SPS-VeriSpec/generated_tests/type_checker_case_study
+python -m pytest -q shared/generated_tests/type_checker
 ```
 
 ## Pytest Output

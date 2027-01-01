@@ -1,0 +1,27 @@
+name: Repository privacy
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check tracked files for home directories
+        run: python3 -m shared.report_privacy
+      - name: Check tracked files for credentials
+        shell: bash
+        run: |
+          python3 -m pip install 'detect-secrets==1.5.0'
+          # Allow prompt fingerprints and the synthetic string fixture.
+          git ls-files -z | xargs -0 detect-secrets-hook --no-verify \
+            --exclude-lines '^\s*"prompt_sha256":\s*"[0-9a-f]{64}",?\s*$' \
+            --exclude-secrets '^123abcdef456$'
