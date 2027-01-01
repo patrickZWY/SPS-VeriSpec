@@ -7,6 +7,9 @@ all four old probes recovered 120 of 360 runs. Selective review recovered
 on a separate out-of-grammar control. These results favor a fresh start on
 this small task when the old probes can safely be discarded.
 
+The [consensus challenge experiment](CHALLENGES.md) tests whether extra
+questions can expose a missing condition after the candidates agree.
+
 ## Results
 
 Each cell below counts runs across 60 seeds. The original format accounts
