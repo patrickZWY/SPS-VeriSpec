@@ -6,7 +6,7 @@ repository root. Each project keeps its code, documentation and tests together.
 
 | Project | Purpose | Start here |
 | --- | --- | --- |
-| [Concept evolution](projects/concepts/README.md) | Current work on choosing tests, recovering missing operations and validating LLM proposals | [Discovery experiments and offline replay](projects/concepts/DISCOVERY.md) |
+| [Concept evolution](projects/concepts/README.md) | Current work on choosing tests, recovering missing operations and validating LLM proposals | [Discovery and replay](projects/concepts/DISCOVERY.md) · [Bootstrapping from faulty programs](projects/concepts/BOOTSTRAP.md) |
 | [Static analysis](projects/static_analysis/README.md) | Extract Python AST facts, apply Soufflé rules and generate pytest suites | [Workflow](projects/static_analysis/docs/workflow.md) |
 | [Type checker](projects/type_checker/README.md) | Compose expressions and check metamorphic properties of a Hindley–Milner type checker | [Findings](projects/type_checker/METAMORPHIC_FINDINGS.md) |
 | [Workbench](projects/workbench/README.md) | Browse recorded results or run allowlisted local targets | [Demo setup](projects/workbench/README.md) |
@@ -36,6 +36,9 @@ python3 -m projects.concepts.run --seeds 60 --paired /tmp/concepts.csv
 python3 -m projects.concepts.open_world --output /tmp/open.json
 python3 -m projects.concepts.model_discovery --input /tmp/open.json \
   --replay projects/concepts/results/qwen-3b.json --output /tmp/replay.json
+
+# Measure error amplification and recovery across three generations.
+python3 -m projects.concepts.bootstrap_eval --seeds 60 --output-dir /tmp/sps-bootstrap
 
 # Analyze an external Python project.
 python3 -m projects.static_analysis.tools.evaluate_pipeline \

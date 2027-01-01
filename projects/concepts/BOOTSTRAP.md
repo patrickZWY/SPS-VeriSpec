@@ -1,80 +1,145 @@
-# 从有缺陷的程序学习，错误会放大吗？
+# Can bootstrapping from a faulty program amplify errors?
 
-**会。** 1,800 次运行中，第一代有 769 次收敛到唯一规则，其中 107 次（13.9%）在固定审计集上比起点多犯了错误。后两代观察到错误固化，没有观察到逐代加剧。
+**Yes.** Of 1,800 runs, 769 produced exactly one first-generation rule. In 107
+of those runs (13.9%), the rule made more errors than its teacher on a fixed
+audit set. Later generations reproduced the same rule whenever they reached a
+unique solution. We saw errors persist, with no further increase across generations.
 
-**修正标签后，也值得重新选题。** 对这 107 次退化，每次最多再取 6 个可信答案。重答旧问题恢复了 75 次，允许根据可信答案重新选题恢复了 106 次。两组都用原来的 48 个候选输入。
+**The choice of questions mattered during recovery.** After discarding the
+teacher's labels, we allowed up to six trusted answers per run. Asking the
+original questions again fixed 75 of the 107 regressions. Choosing questions
+adaptively using trusted answers fixed 106. Both strategies used the same pool
+of 48 inputs.
 
-这是对未来[双向变异闭环](bidirectional-mutation-plan.md)的压力测试。[原实验](run.py)在选题时使用正确答案，并在评分时独立回放。本实验故意让错误程序提供答案，模拟直接把唯一候选交给下一代的后果。所有审计、回放和恢复决策都在三代轨迹冻结后执行，不参与原始选择。
+This experiment tests a possible failure mode of the proposed
+[feedback loop](bidirectional-mutation-plan.md). The [original benchmark](run.py)
+uses correct labels during selection and independently checks the recorded
+answers during scoring. Here a faulty program supplies the labels. If exactly
+one candidate survives, it teaches the next generation. We freeze the entire
+chain before running the audit, independent replay or recovery experiments.
 
-## 从局部错误到错误规则
+## How a local bug became a general rule
 
-[注册任务、种子 2、缺陷 ascii](results/bootstrap.csv) 的初始程序只对 ASCII 字母做小写转换。首个主动查询是 `("résumé", "bob", "RÉSUMÉ")`。正确结果为 `("RÉSUMÉ", "bob")`，错误程序保留了三项。
+In the [registration run with seed 2 and fault `ascii`](results/bootstrap.csv),
+the initial program lowercased only ASCII letters. The first query after the
+shared example was `("résumé", "bob", "RÉSUMÉ")`. The correct result was
+`("RÉSUMÉ", "bob")`, but the faulty program kept all three entries.
 
-这次运行的七条标签中只有这一条错误。[选择器](strategies.py)每轮只保留与全部标签一致的计划，剩余数量依次为 27、6、3、2、1、1、1。正确计划在首次主动查询时出局。最后的唯一计划 `000` 只去掉首尾空格，连 `"Jim"` 和 `"jim"` 都不再合并。
+That was the only incorrect answer among seven labels. The [selector](strategies.py)
+kept only plans consistent with every label. The number of survivors fell from
+27 to 6, 3, 2, 1, 1 and 1. The first query eliminated the correct plan.
+The sole survivor, `000`, stripped surrounding whitespace and skipped all
+lowercasing. Even `"Jim"` and `"jim"` became distinct users.
 
-| 固定审计集 | 初始程序 G0 | G1 | G2 | G3 |
+| Fixed audit set | Initial program (G0) | G1 | G2 | G3 |
 | --- | ---: | ---: | ---: | ---: |
-| 错误输入数 / 12 | 1 | 7 | 7 | 7 |
+| Errors out of 12 | 1 | 7 | 7 | 7 |
 
-## 三代实验
+## Three generations of feedback
 
-[实验代码](bootstrap.py)复用三个任务、每个任务十个[人工缺陷](evaluation.py)和 60 个种子。每代用 `flat_hybrid` 从 27 个计划重新开始，给一个公共样例，再从 48 个输入中最多查询 6 次。候选耗尽立即停止，多解也不传给下一代。种子为 s、s + N、s + 2N，N 是 `--seeds`，默认 60。不同代抽样的输入可以重叠。
+The [experiment](bootstrap.py) covers three tasks, ten [seeded faults](evaluation.py)
+per task and 60 random seeds. Each generation starts with all 27 plans and
+one shared example. The `flat_hybrid` selector asks up to six questions from a
+pool of 48 inputs. A run stops as soon as no plan survives or if several plans
+remain at the end of a generation. For a starting seed `s`, the three generations
+use `s`, `s + N` and `s + 2N`, where `N` is the value of `--seeds` (default 60).
+Input samples can overlap across generations.
 
-用每个任务的 [12 个固定审计输入](open_world.py)统计与参考值不符的次数。审计输入和选题池不相交。改善、持平、退化按 G1 相对 G0 的错误数判定。持平允许两者犯不同的错。无解和多解不记为改善或退化。
+Each task has [12 fixed audit inputs](open_world.py) outside the query pool.
+We compare G1 and G0 by counting disagreements with the reference answers.
+Ties can hide differences in which inputs failed. Runs without a unique plan
+have no error comparison.
 
-| 任务 | 无解 | 多解 | 改善 | 持平 | 退化 |
+| Task | No plan | Multiple plans | Improved | Tied | Regressed |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 注册 | 218 | 9 | 138 | 153 | 82 |
-| 截断 | 365 | 0 | 65 | 145 | 25 |
-| 标签序列化 | 439 | 0 | 126 | 35 | 0 |
-| 合计 | 1,022 | 9 | 329 | 333 | 107 |
+| Registration | 218 | 9 | 138 | 153 | 82 |
+| Truncation | 365 | 0 | 65 | 145 | 25 |
+| Tag serialization | 439 | 0 | 126 | 35 | 0 |
+| Total | 1,022 | 9 | 329 | 333 | 107 |
 
-107 次退化来自 8 个缺陷。重复抽样测量的是这些缺陷对选题的敏感性，不能据此估算真实项目的退化概率。12 条审计输入也可能漏掉已知缺陷。
+Eight distinct faults accounted for the 107 regressions. Repeated sampling
+measures sensitivity to query selection for these faults. It cannot establish
+a regression rate for real projects. The small audit set can also miss known bugs.
 
-G2 有 754 次唯一、15 次多解。G3 有 745 次唯一、9 次多解，另 15 次已停止。每次唯一的计划都与 G1 相同。这由固定的假设空间决定。G0 的行为在全池上无法由这 27 个计划完整表示，而 G1 已在空间内。确定性计划总能解释自己给出的所有答案，所以后代只要仍有唯一解，就必然选回它。扩展假设空间、跨代变异或引入噪声后的累积退化仍待验证。
+G2 produced 754 unique and 15 ambiguous results. G3 produced 745 unique and
+9 ambiguous results, with 15 runs already stopped. Every unique result matched
+G1. This follows from the fixed hypothesis space. No plan matches G0 on the
+entire pool, but G1 belongs to the set of 27 plans. A deterministic plan always
+survives its own labels, so any unique successor must be that same plan.
+Whether errors accumulate when the space expands, programs mutate or labels
+become noisy remains an open question.
 
-## 拦截和恢复分开计
+## Detecting a regression and recovering from it
 
-对 769 个 G1 唯一候选，原有 `assess()` 用独立编写的正确计划回放已查询标签，拦下 307 次，包括 107 次退化、136 次持平和 64 次改善。比原程序少犯错仍可能给出错误标签。这项检查在真实项目中需要可用的独立依据。
+For the 769 unique G1 proposals, the existing `assess()` check replayed the
+queried labels against an independently implemented correct plan. It blocked
+307 runs, including all 107 regressions, 136 ties and 64 improvements.
+An improvement can still contain incorrect labels. Applying this check to a
+real project requires independent evidence about the expected behavior.
 
-接着在这同一批候选上做配对对照。A 直接采纳。B 仅保存观察，没有可信答案时全部未决。C、D 和重新选题组都撤回原标签，从全部计划开始，每次额外取至多 6 个参考答案，唯一即停。公共样例对所有计划相同，不计费。
+We compared five policies on the same 769 proposals. A accepts every unique
+proposal. B records observations and abstains without trusted evidence.
+C, D and adaptive reselection discard the original labels, start with all
+plans and request up to six additional reference answers. They stop at a
+unique plan. All plans agree on the shared example, which costs no queries.
 
-- **C 确认**按 G1 的顺序重问。只有参考答案能单独唯一确定原计划，才采纳它。
-- **D 重算**使用与 C 相同的证据，也允许采纳另一个唯一计划。这是整体撤回后重算的对照，没有实现完整的 ATMS 依赖维护。
-- **重新选题**从同一输入池按参考答案重新运行 `flat_hybrid`。与 D 相比，只改变下一条输入的选择方式。
+- **C. Confirm the proposal.** Repeat the G1 questions in order. Accept the
+  original plan only if the reference answers alone uniquely identify it.
+- **D. Recompute.** Use the same evidence as C and allow a different unique
+  plan to replace the original. This policy retracts all labels and starts
+  over. It does not implement full ATMS dependency tracking.
+- **Adaptive reselection.** Rerun `flat_hybrid` on the same input pool using
+  reference answers. Only the choice of the next question differs from D.
 
-| 策略 | 采纳 | 未决 | 采纳后审计有错 | 从有错恢复到零错 / 307 | 其中退化后恢复 / 107 |
+| Policy | Accepted | Unresolved | Accepted with errors | Recovered out of 307 | Regressions fixed out of 107 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| A 直接采纳 | 769 | 0 | 307 | 0 | 0 |
-| B 仅观察 | 0 | 769 | 0 | 0 | 0 |
-| C 确认 | 462 | 307 | 0 | 0 | 0 |
-| D 重算 | 669 | 100 | 0 | 207 | 75 |
-| 重新选题 | 767 | 2 | 0 | 305 | 106 |
+| A. Accept directly | 769 | 0 | 307 | 0 | 0 |
+| B. Record observations only | 0 | 769 | 0 | 0 | 0 |
+| C. Confirm the proposal | 462 | 307 | 0 | 0 | 0 |
+| D. Recompute | 669 | 100 | 0 | 207 | 75 |
+| Adaptive reselection | 767 | 2 | 0 | 305 | 106 |
 
-恢复要求实际采纳的计划在审计上从有错变为零错，弃判不算恢复。参考答案由 `ask()` 模拟，它调用缺陷实现的无故障分支。正确计划已在候选空间内，完全可信的标签不会淘汰它。因此这些对照衡量获取充分证据的难度，不能证明系统能从未知程序自主判断对错。
+Recovery requires replacing a plan that failed the audit with an accepted
+plan that passes all 12 inputs. Abstentions do not count. We simulate trusted
+answers with `ask()`, which uses the fault-free branch of the same target
+function. The correct plan is available and survives all trusted answers by
+construction. This comparison measures how many queries suffice to identify
+it. It leaves open how to obtain trustworthy labels for an unknown program.
 
-| 额外答案上限 | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+| Extra query budget | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| D 恢复退化案例 / 107 | 0 | 0 | 9 | 24 | 24 | 63 | 75 |
-| 重新选题恢复退化案例 / 107 | 0 | 0 | 4 | 25 | 106 | 106 | 106 |
+| Regressions fixed by D out of 107 | 0 | 0 | 9 | 24 | 24 | 63 | 75 |
+| Regressions fixed by reselection out of 107 | 0 | 0 | 4 | 25 | 106 | 106 | 106 |
 
-最多 2 个答案时沿用旧问题恢复更多。预算提高到 4 个后，重新选题已经达到这批输入上的最终结果。上限为 6 时，D 共使用 2,787 个参考答案，重新选题共使用 2,487 个。结果仅覆盖 G1 有唯一候选的运行，未对已停止的 1,031 次声称恢复。
+Repeating questions fixed more regressions at a budget of two. Reselection
+reached its best result on this sample at four. With a cap of six, D used
+2,787 reference answers in total and reselection used 2,487. These comparisons
+exclude the 1,031 runs that stopped without a unique G1 plan.
 
-## 单条错误标签能否造成同样的问题？
+## Can a single wrong label cause the same problem?
 
-[独立对照](label_noise.py)用可表示的截断错误，把长度判断从 `> 8` 改为 `>= 8`。三组按种子共享输入池，各自自适应选题。单错组在两个程序首次产生不同输出时故意给错，随后全部恢复正确标注。这是定向注错，不能解释为随机一次标错的风险。
+A [separate control](label_noise.py) changes the truncation condition from
+`> 8` to `>= 8`, a bug the hypothesis space can represent. All three arms share
+an input pool per seed and select queries independently. The single-error arm
+deliberately injects a wrong answer at the first disagreement between the two
+programs, then returns correct answers. This targeted intervention cannot
+estimate the risk of a randomly placed labeling error.
 
-| 标注方式 | 唯一正确 | 唯一错误 | 无解 |
+| Label source | Unique correct plan | Unique wrong plan | No plan |
 | --- | ---: | ---: | ---: |
-| 始终正确 | 60 | 0 | 0 |
-| 仅首次分歧给错 | 0 | 54 | 6 |
-| 始终由错误程序给出 | 0 | 60 | 0 |
+| Always correct | 60 | 0 | 0 |
+| Wrong only at the first disagreement | 0 | 54 | 6 |
+| Always the faulty program | 0 | 60 | 0 |
 
-每次唯一错误都选中了 `110`，审计错 3/12。单错组的 6 次无解发生在后续正确标签与已存规则冲突时。独立回放拦下了所有完成的错误轨迹。仅追加正确标签无法让被淘汰的计划重新进入候选集。
+Every unique wrong result was plan `110`, which failed 3 of 12 audit cases.
+In six single-error runs, later correct answers eliminated all surviving plans.
+Independent replay blocked every completed trace with an incorrect label.
+Adding correct labels alone cannot restore an eliminated plan.
 
-## 离线复跑
+## Reproduce offline
 
-在仓库根目录用 Python 3.12 执行。不需要网络、模型、Soufflé 或外部项目。
+Run from the repository root with Python 3.12. No network access, models,
+Soufflé installation or external checkouts are required.
 
 ```bash
 out=$(mktemp -d)
@@ -84,4 +149,12 @@ diff -u projects/concepts/results/label_noise.csv "$out/label_noise.csv"
 python3 -m unittest projects.concepts.tests.test_bootstrap projects.concepts.tests.test_label_noise
 ```
 
-[三代 CSV](results/bootstrap.csv) 每行是任务、种子和缺陷的组合。计划编号按[三段选项](domains.py)拼接，保留前导零。`empty` 为无解，`ambiguous` 为多解，`stopped` 为前代已经停止。空白的错误数表示没有可评分的计划。`review_*` 对应重答旧问题，`fresh_*` 对应重新选题，`cost` 是实际参考查询数，花满 6 次仍未决时计划留空。[单错 CSV](results/label_noise.csv) 的 `mistakes` 计入导致候选耗尽的最后一个标签。
+The [three-generation CSV](results/bootstrap.csv) contains one row per task,
+seed and fault. Plan IDs concatenate the [three stage choices](domains.py)
+and retain leading zeros. `empty` means no plan survived, `ambiguous` means
+multiple plans survived and `stopped` means the run ended earlier. Blank error
+counts indicate that no plan was available to score. The `review_*` columns
+cover repeated questions and `fresh_*` covers adaptive reselection. Each
+`cost` records the actual reference queries used. After six inconclusive
+answers the plan field stays blank. In the [single-error CSV](results/label_noise.csv),
+`mistakes` includes the final label even if it eliminated every remaining plan.
