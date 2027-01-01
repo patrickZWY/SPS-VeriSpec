@@ -53,6 +53,10 @@ class Public:
             self.attributes.append(features(x) | changed)
 
 
+class NoConsistentProgram(ValueError):
+    """No plan in the current language explains all observations."""
+
+
 class Selector:
     def __init__(self, data):
         self.data = data
@@ -63,7 +67,7 @@ class Selector:
         self.seen.append(x)
         self.live &= self.data.labels[x].get(answer, 0)
         if not self.live:
-            raise ValueError("No consistent program. Reopen discovery instead of assuming a label.")
+            raise NoConsistentProgram("No consistent program. Reopen discovery instead of assuming a label.")
 
     def groups(self, x):
         return [self.live & mask for mask in self.data.labels[x].values() if self.live & mask]
