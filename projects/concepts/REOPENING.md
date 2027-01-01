@@ -11,6 +11,9 @@ after expansion. In an exploratory follow-up, spending the remaining budget
 to test the proposed repair reduced that count to 9 by abstaining more often.
 No strategy recovered the missing rule in that control.
 
+The [rule revision follow-up](REVISION.md) tests whether synthesizing a new
+operation and rechecking inherited assumptions can recover a changed format.
+
 ## Results
 
 ### The local language lacks a necessary operation

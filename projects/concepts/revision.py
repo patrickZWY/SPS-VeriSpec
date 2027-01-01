@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass
 from functools import lru_cache
-from itertools import product
+from itertools import combinations, product
 from operator import eq
 
 from .discovery import OPS, apply_chain
@@ -15,7 +15,8 @@ from .string_induction import Splice, infer_splices
 
 PROBES = (*RELATIONS["clip"],
           Relation("different_tail", ("cobalt-paper",), ("cobalt-flint",), eq))
-POLICIES = ("fixed", "induce", "review", "discard")
+REVIEW_POLICIES = ("review", "frequency", "pairs")
+POLICIES = ("fixed", "induce", "review", "discard", "frequency", "pairs")
 
 
 @dataclass(frozen=True)
@@ -74,14 +75,22 @@ class Evidence:
     def live(self):
         return tuple(r for r, reasons in self.blockers.items() if reasons <= self.retired)
 
-    def next_review(self):
+    def next_review(self, *, frequency=False):
         # Prefer a probe whose removal alone would release the most rules.
         remaining = [reasons - self.retired for reasons in self.blockers.values()]
         options = [p for p in self.probes if p.name not in self.checked
                    and any(p.name in reasons for reasons in remaining)]
-        return max(options, key=lambda p: sum(s == {p.name} for s in remaining), default=None)
+
+        def priority(probe):
+            sole = sum(reasons == {probe.name} for reasons in remaining)
+            total = sum(probe.name in reasons for reasons in remaining) if frequency else 0
+            return sole, total
+
+        return max(options, key=priority, default=None)
 
     def verify(self, probe, answer):
+        if probe not in self.probes or probe.source in self.labels or probe.followup in self.labels:
+            raise ValueError("Review requires a registered probe with two new inputs")
         a, b = answer(probe.source), answer(probe.followup)
         self.observe(probe.source, a)
         self.observe(probe.followup, b)
@@ -98,7 +107,11 @@ class Result:
     reviews: tuple[str, ...]
     retired: tuple[str, ...]
     generated: int
-    blocked: bool
+    compatible: tuple[Rule, ...]
+
+    @property
+    def blocked(self):
+        return bool(self.compatible and not self.live)
 
 
 def revise(cases, answer, budget, policy):
@@ -131,7 +144,9 @@ def revise(cases, answer, budget, policy):
 
         left = budget - len(state.labels)
         if not live:
-            probe = state.next_review() if policy == "review" and left >= 2 else None
+            if policy not in REVIEW_POLICIES or left < 2:
+                break
+            probe = state.next_review(frequency=policy != "review")
             if not probe:
                 break
             state.verify(probe, answer)
@@ -142,15 +157,20 @@ def revise(cases, answer, budget, policy):
 
         remaining = [x for x in cases if x not in state.labels]
         vectors = {tuple(rule(x) for x in remaining) for rule in live}
-        covered = set().union(*(attrs[x] for x in cases if x in state.labels))
+        # Exploratory tie-break after visible consensus. Do not encode the
+        # true threshold, marker or the exceptional input in this policy.
+        novelty = attrs
+        if policy == "pairs" and len(vectors) == 1:
+            novelty = {x: set(combinations(sorted(flags), 2)) for x, flags in attrs.items()}
+        covered = set().union(*(novelty[x] for x in cases if x in state.labels))
 
         def score(i):
             counts = Counter(v[i] for v in vectors)
-            return -sum(n * n for n in counts.values()), len(attrs[remaining[i]] - covered)
+            return -sum(n * n for n in counts.values()), len(novelty[remaining[i]] - covered)
 
         x = remaining[max(range(len(remaining)), key=score)]
         state.observe(x, answer(x))
 
     locked = tuple(r for r, reasons in state.blockers.items() if not reasons)
     return Result(live, locked, tuple(state.labels), tuple(reviews),
-                  tuple(sorted(state.retired)), generated, bool(state.blockers and not live))
+                  tuple(sorted(state.retired)), generated, tuple(state.blockers))

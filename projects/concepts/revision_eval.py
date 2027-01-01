@@ -9,7 +9,7 @@ from random import Random
 from .bootstrap_eval import write_rows
 from .domains import domains
 from .open_world import AUDIT
-from .revision import POLICIES, PROBES, revise
+from .revision import POLICIES, PROBES, REVIEW_POLICIES, revise
 from .run import POOL
 
 
@@ -69,21 +69,23 @@ def evaluate(seeds=60):
             reference = tuple(map(answer, cases + unseen))
             for (cap, policy), result in frozen.items():
                 outcome = verdict(result.live, cases, unseen, reference, blocked=result.blocked)
-                locked = ""
-                if policy == "review":
+                locked = relaxed = ""
+                if policy in REVIEW_POLICIES:
                     locked = verdict(result.locked, cases, unseen, reference,
-                                     blocked=bool(result.live or result.blocked))
+                                     blocked=bool(result.compatible))
+                    relaxed = verdict(result.compatible, cases, unseen, reference, blocked=False)
                 rows.append(dict(
                     target=name, seed=seed, cap=cap, policy=policy,
                     cost=len(result.labels), queries="|".join(indices[x] for x in result.labels),
                     generated=result.generated, reviews="|".join(result.reviews),
                     retired="|".join(result.retired), survivors=len(result.live),
-                    outcome=outcome, locked=locked,
+                    outcome=outcome, locked=locked, relaxed=relaxed,
                 ))
     return rows
 
 
 def report(rows):
+    print("Policy order:", *POLICIES)
     for cap in CAPS:
         print("Trusted answer cap", cap)
         for policy in POLICIES:
@@ -91,8 +93,9 @@ def report(rows):
             print(policy, dict(Counter(r["outcome"] for r in batch)),
                   "labels", sum(r["cost"] for r in batch),
                   "generated", sum(r["generated"] for r in batch))
-            if policy == "review":
+            if policy in REVIEW_POLICIES:
                 print("same labels, probes locked", dict(Counter(r["locked"] for r in batch)))
+                print("same labels, probes off", dict(Counter(r["relaxed"] for r in batch)))
                 print("retired", dict(Counter(r["retired"] or "none" for r in batch)))
         print("target / clean by policy / review outcomes")
         for name in TARGETS:
