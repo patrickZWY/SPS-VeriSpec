@@ -9,15 +9,17 @@ from random import Random
 
 from .bootstrap_eval import write_rows
 from .challenge_targets import TARGETS as NEW, WITNESSES
-from .challenges import POLICIES, POOLS, candidates, challenge
+from .challenges import EDITS, POLICIES, POOLS, candidates, challenge, edits
 from .domains import domains
 from .open_world import AUDIT
 from .revision import revise
 from .revision_eval import TARGETS as OLD
 from .run import POOL
+from .validation_targets import TARGETS as VALIDATION, WITNESSES as VALIDATION_WITNESSES
 
 BASELINE = Path(__file__).with_name("results") / "revision.csv"
 BUDGET = 4
+ARMS = {**dict.fromkeys(POOLS, POLICIES), **dict.fromkeys(EDITS, ("ordered",))}
 
 
 def prior_status(cases, result):
@@ -40,13 +42,14 @@ def trial(domain, seed, answer):
         return status, len(result.labels), []
 
     pools = {name: candidates(cases, result.labels, name, seed) for name in POOLS}
+    pools.update({method: edits(result.labels[0], method, seed) for method in EDITS})
     frozen = {
-        (name, policy): challenge(result.live, result.labels, inputs, answer, policy, BUDGET)
-        for name, inputs in pools.items() for policy in POLICIES
+        (name, policy): challenge(result.live, result.labels, pools[name], answer, policy, BUDGET)
+        for name, policies in ARMS.items() for policy in policies
     }
 
     # Only offline scoring has access to the witnesses and the remaining labels.
-    private = set(AUDIT[domain.name]) | set(WITNESSES.values())
+    private = set(AUDIT[domain.name]) | set(WITNESSES.values()) | set(VALIDATION_WITNESSES.values())
     if any(not private.isdisjoint(inputs) for inputs in pools.values()):
         raise ValueError("A challenge input overlaps the private evaluation set")
     labels = {x: answer(x) for x in (*domain.pool, *private)}
@@ -57,7 +60,7 @@ def trial(domain, seed, answer):
     for name, inputs in pools.items():
         available = {x: answer(x) for x in inputs}
         reachable = not any(agrees(r, available) for r in result.live)
-        for policy in POLICIES:
+        for policy in ARMS[name]:
             trace = frozen[name, policy]
             rows.append(dict(pool=name, policy=policy, size=len(inputs), reachable=int(reachable),
                              queries="|".join(str(inputs.index(x)) for x in trace.queries),
@@ -68,7 +71,7 @@ def trial(domain, seed, answer):
 def evaluate(seeds=60):
     domain = next(d for d in domains() if d.name == "clip")
     initial, traces = [], []
-    for name, answer in {**OLD, **NEW}.items():
+    for name, answer in {**OLD, **NEW, **VALIDATION}.items():
         for seed in range(seeds):
             status, spent, rows = trial(domain, seed, answer)
             initial.append(dict(target=name, seed=seed, status=status, cost=spent))
@@ -92,13 +95,13 @@ def rejected(row, budget):
 
 def report(initial, traces):
     print("State before challenges")
-    for name in (*OLD, *NEW):
+    for name in (*OLD, *NEW, *VALIDATION):
         print(name, dict(Counter(r["status"] for r in initial if r["target"] == name)))
-    for group, names in (("new", NEW), ("previous", OLD)):
+    for group, names in (("new", NEW), ("validation", VALIDATION), ("previous", OLD)):
         batch = [r for r in traces if r["target"] in names]
         print(group, "pool / policy / wrong / reachable / detected at 1,2,4 / labels / clean rejected")
-        for pool in POOLS:
-            for policy in POLICIES:
+        for pool, policies in ARMS.items():
+            for policy in policies:
                 runs = [r for r in batch if r["pool"] == pool and r["policy"] == policy]
                 wrong = [r for r in runs if r["status"] == "wrong"]
                 detected = [sum(rejected(r, k) for r in wrong) for k in (1, 2, 4)]
@@ -110,10 +113,20 @@ def report(initial, traces):
         pairs = Counter((rejected(r, BUDGET), rejected(primary[name, seed, "expanded"], BUDGET))
                         for (name, seed, pool), r in primary.items() if pool == "sample")
         print("Paired rejections (sample, expanded)", dict(pairs))
+        controls = {(r["target"], r["seed"]): r for r in batch
+                    if r["status"] == "wrong" and r["pool"] == "repeated"}
+        packed = Counter((rejected(controls[r["target"], r["seed"]], BUDGET), rejected(r, BUDGET))
+                         for r in batch if r["status"] == "wrong" and r["pool"] == "packed")
+        print("Paired rejections (repeated, packed)", dict(packed))
+        # Retrospective union of two independent two-query prefixes.
+        combined = Counter((rejected(primary[r["target"], r["seed"], "sample"], 2),
+                            rejected(r, 2)) for r in batch
+                           if r["status"] == "wrong" and r["pool"] == "packed")
+        print("Two answers each (sample branch, packed)", dict(combined))
         for name in names:
-            found = Counter(r["pool"] for r in primary.values()
-                            if r["target"] == name and rejected(r, BUDGET))
-            print(name, "branch", dict(found))
+            found = Counter(r["pool"] for r in batch if r["policy"] in ("ordered", "branch")
+                            and r["target"] == name and rejected(r, BUDGET))
+            print(name, "branch and edits", dict(found))
 
 
 def main():

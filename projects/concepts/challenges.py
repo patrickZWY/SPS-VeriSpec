@@ -10,7 +10,7 @@ from .strategies import features
 POLICIES = ("random", "novelty", "branch")
 POOLS = ("sample", "expanded")
 TOKENS = ("a", "A", "0", "7", "é", "ß", "🙂", " ", "  ", "\t", "\n",
-                  ",", "%", ".", "-", "!", "_", "/", ":", "@", "'")
+          ",", "%", ".", "-", "!", "_", "/", ":", "@", "'")
 EDITS = ("single", "repeated", "packed")
 
 
@@ -63,7 +63,7 @@ class Trace:
 
 def challenge(rules, purchased, inputs, answer, policy, budget):
     """Use at most budget fresh labels. Reject only when every rule fails."""
-    if not rules or policy not in POLICIES or not 0 <= budget <= len(inputs):
+    if not rules or policy not in (*POLICIES, "ordered") or not 0 <= budget <= len(inputs):
         raise ValueError("Expected a live consensus, known policy and feasible budget")
     if len(set(inputs)) != len(inputs) or set(inputs).intersection(purchased):
         raise ValueError("Challenge inputs must be distinct and unpaid")
@@ -76,7 +76,7 @@ def challenge(rules, purchased, inputs, answer, policy, budget):
         return all(guard(prepare(x, r.preparation), r.threshold)[1] for r in live)
 
     for _ in range(budget):
-        if policy == "random":
+        if policy in ("random", "ordered"):
             x = available[0]
         else:
             focus = policy == "branch"
