@@ -10,6 +10,9 @@ A metamorphic relation checks how two outputs should relate when an input
 changes. It can rule out a candidate without knowing the correct value of
 either output. These checks use hand-written knowledge of the task.
 
+The [search reopening experiment](REOPENING.md) removes a required operation
+and tests how to challenge an apparent consensus before and after repair.
+
 ## What can we detect without labels?
 
 | Task | Initial faults flagged / 10 | Plans surviving / 27 | Prior regressions flagged |
