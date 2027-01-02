@@ -73,16 +73,18 @@ def challenge(rules, purchased, inputs, answer, policy, budget):
     if len(set(inputs)) != len(inputs) or set(inputs).intersection(purchased):
         raise ValueError("Challenge inputs must be distinct and unpaid")
     live = tuple(rules)
-    available = list(inputs)
     queries = []
-    flags = {x: features(x) for x in (*purchased, *inputs)}
+    ordered = policy in ("random", "ordered")
+    if not ordered:
+        available = list(inputs)
+        flags = {x: features(x) for x in (*purchased, *inputs)}
 
     def on_long_branch(x):
         return all(guard(prepare(x, r.preparation), r.threshold)[1] for r in live)
 
-    for _ in range(budget):
-        if policy in ("random", "ordered"):
-            x = available[0]
+    for i in range(budget):
+        if ordered:
+            x = inputs[i]
         else:
             focus = policy == "branch"
             history = [y for y in (*purchased, *queries) if not focus or on_long_branch(y)]
@@ -92,7 +94,7 @@ def challenge(rules, purchased, inputs, answer, policy, budget):
                 return focus and on_long_branch(y), len(flags[y] - covered)
 
             x = max(available, key=score)
-        available.remove(x)
+            available.remove(x)
         queries.append(x)
         observed = answer(x)
         live = tuple(r for r in live if r(x) == observed)
