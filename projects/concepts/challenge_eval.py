@@ -13,7 +13,7 @@ from .challenges import EDITS, POLICIES, POOLS, candidates, challenge, edits
 from .domains import domains
 from .open_world import AUDIT
 from .revision import revise
-from .revision_eval import TARGETS as OLD
+from .revision_eval import TARGETS as OLD, query_indices
 from .run import POOL
 from .validation_targets import TARGETS as VALIDATION, WITNESSES as VALIDATION_WITNESSES
 
@@ -34,9 +34,13 @@ def agrees(rule, labels):
     return all(rule(x) == y for x, y in labels.items())
 
 
-def trial(domain, seed, answer):
+def trial(domain, seed, answer, *, baseline=None):
     cases = Random(seed).sample(domain.pool, POOL)
     result = revise(cases, answer, 6, "review")
+    if baseline is not None:
+        indices = query_indices(cases)
+        if "|".join(indices[x] for x in result.labels) != baseline["queries"]:
+            raise ValueError(f"Initial queries changed for {baseline['target']} seed {seed}")
     status = prior_status(cases, result)
     if status != "consensus":
         return status, len(result.labels), []
@@ -68,23 +72,39 @@ def trial(domain, seed, answer):
     return status, len(result.labels), rows
 
 
+def unique_index(rows, *fields):
+    index = {}
+    for row in rows:
+        key = tuple(row[field] for field in fields)
+        if key in index:
+            raise ValueError(f"Duplicate record for {key}")
+        index[key] = row
+    return index
+
+
+def load_baseline():
+    with BASELINE.open(encoding="utf-8", newline="") as handle:
+        rows = (dict(r, seed=int(r["seed"])) for r in csv.DictReader(handle)
+                if r["policy"] == "review" and r["cap"] == "6")
+        return unique_index(rows, "target", "seed")
+
+
 def evaluate(seeds=60):
     domain = next(d for d in domains() if d.name == "clip")
+    baseline = load_baseline()
     initial, traces = [], []
     for name, answer in {**OLD, **NEW, **VALIDATION}.items():
         for seed in range(seeds):
-            status, spent, rows = trial(domain, seed, answer)
+            status, spent, rows = trial(domain, seed, answer, baseline=baseline.get((name, seed)))
             initial.append(dict(target=name, seed=seed, status=status, cost=spent))
             traces.extend(dict(target=name, seed=seed, status=status, **r) for r in rows)
     return initial, traces
 
 
 def check_baseline(initial):
-    with BASELINE.open(encoding="utf-8", newline="") as handle:
-        expected = {(r["target"], int(r["seed"])): (r["outcome"], int(r["cost"]))
-                    for r in csv.DictReader(handle) if r["policy"] == "review" and r["cap"] == "6"}
-    observed = {(r["target"], r["seed"]): (r["status"], r["cost"])
-                for r in initial if r["target"] in OLD}
+    expected = {key: (r["outcome"], int(r["cost"])) for key, r in load_baseline().items()}
+    observed = {key: (r["status"], r["cost"])
+                for key, r in unique_index(initial, "target", "seed").items() if r["target"] in OLD}
     if expected != observed:
         raise ValueError("Original six-label outcomes or costs changed")
 

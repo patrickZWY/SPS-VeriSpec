@@ -1,13 +1,16 @@
 import csv
 import unittest
 from collections import Counter
+from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 
 from projects.concepts.challenge_eval import (
     ARMS, BUDGET, NEW, OLD, VALIDATION, check_baseline, evaluate, rejected, trial,
 )
 from projects.concepts.challenges import EDITS, TOKENS, edits
 from projects.concepts.domains import domains
+from projects.concepts.revision import revise
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 
@@ -52,10 +55,21 @@ class ChallengeEvalTests(unittest.TestCase):
                 expected = [r for r in csv.DictReader(handle) if r["seed"] == "0"]
             self.assertEqual([{k: str(v) for k, v in r.items()} for r in rows], expected)
 
+    def test_reordered_initial_queries_fail_even_with_same_cost_and_outcome(self):
+        def reordered(*args):
+            result = revise(*args)
+            return replace(result, labels=result.labels[:-2] + result.labels[-2:][::-1])
+
+        with patch("projects.concepts.challenge_eval.revise", reordered):
+            with self.assertRaisesRegex(ValueError, "original.*0"):
+                evaluate(seeds=1)
+
     def test_conditional_denominators_and_query_accounting(self):
         with (RESULTS / "consensus.csv").open(encoding="utf-8", newline="") as handle:
             initial = [dict(r, seed=int(r["seed"]), cost=int(r["cost"])) for r in csv.DictReader(handle)]
         check_baseline(initial)
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            check_baseline([*initial, initial[0]])
         starts = {(r["target"], r["seed"]): r["status"] for r in initial}
         self.assertEqual(len(starts), len(initial))
         self.assertEqual(len(initial), 60 * len(NEW | OLD | VALIDATION))

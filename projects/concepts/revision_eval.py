@@ -38,6 +38,14 @@ TARGETS = {
 CAPS = (6, 10)
 
 
+def query_indices(cases):
+    indices = {x: str(i) for i, x in enumerate(cases)}
+    for p in PROBES:
+        indices[p.source] = p.name + ".a"
+        indices[p.followup] = p.name + ".b"
+    return indices
+
+
 def verdict(rules, cases, unseen, reference, *, blocked):
     if not rules:
         return "blocked" if blocked else "empty"
@@ -58,10 +66,7 @@ def evaluate(seeds=60):
     for seed in range(seeds):
         cases = Random(seed).sample(domain.pool, POOL)
         unseen = sorted(set(domain.pool).difference(cases)) + AUDIT["clip"]
-        indices = {x: str(i) for i, x in enumerate(cases)}
-        for p in PROBES:
-            indices[p.source] = p.name + ".a"
-            indices[p.followup] = p.name + ".b"
+        indices = query_indices(cases)
 
         for name, answer in TARGETS.items():
             frozen = {(cap, policy): revise(cases, answer, cap, policy)

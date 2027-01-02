@@ -166,8 +166,9 @@ diff -u projects/concepts/results/challenges.csv "$out/challenges.csv"
 python3 -m unittest projects.concepts.tests.test_challenges projects.concepts.tests.test_challenge_eval projects.concepts.tests.test_challenge_targets projects.concepts.tests.test_validation_targets
 ```
 
-The [evaluator](challenge_eval.py) checks all 540 earlier outcomes and
-costs against the committed revision results. [Initial states](results/consensus.csv)
+The [evaluator](challenge_eval.py) checks the ordered queries, outcomes and
+costs of all 540 earlier runs against the committed revision results.
+[Initial states](results/consensus.csv)
 cover 1,380 runs. [Challenge traces](results/challenges.csv) cover 1,140
 eligible agreements under nine strategies. Query indices refer to the
 zero-based list for that pool, as built by [the selector](challenges.py).
