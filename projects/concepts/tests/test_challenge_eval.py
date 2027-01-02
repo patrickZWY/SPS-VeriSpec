@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from projects.concepts.challenge_eval import (
-    ARMS, BUDGET, NEW, OLD, VALIDATION, check_baseline, evaluate, rejected, trial,
+    ARMS, BUDGET, NEW, OLD, VALIDATION, check_baseline, evaluate, rejected, report, trial,
 )
 from projects.concepts.challenges import EDITS, TOKENS, edits
 from projects.concepts.domains import domains
@@ -96,3 +96,12 @@ class ChallengeEvalTests(unittest.TestCase):
         self.assertFalse(rejected({"survivors": 0, "cost": 3}, 2))
         self.assertTrue(rejected({"survivors": 0, "cost": 3}, 3))
         self.assertFalse(rejected({"survivors": 1, "cost": 3}, 4))
+
+    def test_report_rejects_missing_and_duplicate_arms(self):
+        initial, traces = evaluate(seeds=1)
+        packed = next(r for r in traces if r["pool"] == "packed" and r["status"] == "wrong")
+        with patch("builtins.print"):
+            with self.assertRaisesRegex(ValueError, "Missing"):
+                report(initial, [r for r in traces if r != packed])
+            with self.assertRaisesRegex(ValueError, "Duplicate"):
+                report(initial, [*traces, packed])

@@ -113,36 +113,52 @@ def rejected(row, budget):
     return row["survivors"] == 0 and row["cost"] <= budget
 
 
+def index_traces(starts, traces):
+    index = unique_index(traces, "target", "seed", "pool", "policy")
+    arms = [(pool, policy) for pool, policies in ARMS.items() for policy in policies]
+    for case, status in starts.items():
+        for arm in arms:
+            key = case + arm
+            if key not in index:
+                raise ValueError(f"Missing challenge trace for {key}")
+            if index[key]["status"] != status:
+                raise ValueError(f"Inconsistent initial status for {key}")
+    if len(index) != len(starts) * len(arms):
+        raise ValueError("Unexpected challenge traces")
+    return index
+
+
 def report(initial, traces):
+    starts = {key: row["status"] for key, row in unique_index(initial, "target", "seed").items()
+              if row["status"] in ("clean", "wrong", "mixed")}
+    index = index_traces(starts, traces)
     print("State before challenges")
     for name in (*OLD, *NEW, *VALIDATION):
         print(name, dict(Counter(r["status"] for r in initial if r["target"] == name)))
     for group, names in (("new", NEW), ("validation", VALIDATION), ("previous", OLD)):
         batch = [r for r in traces if r["target"] in names]
+        cases = [key for key in starts if key[0] in names]
         print(group, "pool / policy / wrong / reachable / detected at 1,2,4 / labels / clean rejected")
         for pool, policies in ARMS.items():
             for policy in policies:
-                runs = [r for r in batch if r["pool"] == pool and r["policy"] == policy]
+                runs = [index[case + (pool, policy)] for case in cases]
                 wrong = [r for r in runs if r["status"] == "wrong"]
                 detected = [sum(rejected(r, k) for r in wrong) for k in (1, 2, 4)]
                 print(pool, policy, len(wrong), sum(r["reachable"] for r in wrong), detected,
                       sum(r["cost"] for r in wrong),
                       sum(rejected(r, BUDGET) for r in runs if r["status"] == "clean"))
-        primary = {(r["target"], r["seed"], r["pool"]): r for r in batch
-                   if r["status"] == "wrong" and r["policy"] == "branch"}
-        pairs = Counter((rejected(r, BUDGET), rejected(primary[name, seed, "expanded"], BUDGET))
-                        for (name, seed, pool), r in primary.items() if pool == "sample")
-        print("Paired rejections (sample, expanded)", dict(pairs))
-        controls = {(r["target"], r["seed"]): r for r in batch
-                    if r["status"] == "wrong" and r["pool"] == "repeated"}
-        packed = Counter((rejected(controls[r["target"], r["seed"]], BUDGET), rejected(r, BUDGET))
-                         for r in batch if r["status"] == "wrong" and r["pool"] == "packed")
-        print("Paired rejections (repeated, packed)", dict(packed))
+        wrong_cases = [case for case in cases if starts[case] == "wrong"]
+
+        def paired(left, right, budget=BUDGET):
+            return dict(Counter((rejected(index[case + left], budget),
+                                 rejected(index[case + right], budget)) for case in wrong_cases))
+
+        sample = ("sample", "branch")
+        packed = ("packed", "ordered")
+        print("Paired rejections (sample, expanded)", paired(sample, ("expanded", "branch")))
+        print("Paired rejections (repeated, packed)", paired(("repeated", "ordered"), packed))
         # Retrospective union of two independent two-query prefixes.
-        combined = Counter((rejected(primary[r["target"], r["seed"], "sample"], 2),
-                            rejected(r, 2)) for r in batch
-                           if r["status"] == "wrong" and r["pool"] == "packed")
-        print("Two answers each (sample branch, packed)", dict(combined))
+        print("Two answers each (sample branch, packed)", paired(sample, packed, budget=2))
         for name in names:
             found = Counter(r["pool"] for r in batch if r["policy"] in ("ordered", "branch")
                             and r["target"] == name and rejected(r, BUDGET))
