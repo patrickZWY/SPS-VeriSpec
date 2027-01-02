@@ -4,18 +4,38 @@ from collections import Counter
 from pathlib import Path
 
 from projects.concepts.challenge_eval import (
-    ARMS, BUDGET, NEW, OLD, VALIDATION, check_baseline, evaluate, rejected,
+    ARMS, BUDGET, NEW, OLD, VALIDATION, check_baseline, evaluate, rejected, trial,
 )
 from projects.concepts.challenges import EDITS, TOKENS, edits
+from projects.concepts.domains import domains
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 
 
 class ChallengeEvalTests(unittest.TestCase):
+    def test_insertion_order_preserves_each_token(self):
+        anchor = ("abcdefghijk",)
+        expected = {
+            "single": ["\n", "@", "/", "-"],
+            "repeated": ["\n" * 6, "@" * 6, "/" * 5, "-" * 5],
+            "packed": ["\na7é_%", "@:\t'  ", "/,ß🙂A", "-0 !."],
+        }
+        for method, blocks in expected.items():
+            self.assertEqual(edits(anchor, method, 0),
+                             [("abcde" + block + "fghijk",) for block in blocks])
+
+    def test_space_collision_keeps_four_paired_questions(self):
+        domain = next(d for d in domains() if d.name == "clip")
+        status, _, rows = trial(domain, 93, OLD["original"])
+        self.assertEqual(status, "clean")
+        self.assertEqual({r["pool"]: r["queries"] for r in rows if r["policy"] == "ordered"},
+                         {method: "0|1|2|3" for method in EDITS})
+
     def test_length_control_and_packed_edits(self):
         anchor = ("  abcdefghijk  ",)
-        for seed in range(60):
+        for seed in (*range(60), 93):
             single, repeated, packed = [edits(anchor, method, seed) for method in EDITS]
+            self.assertEqual(len(set(repeated)), 4)
             alphabet = Counter()
             for a, b, c in zip(single, repeated, packed, strict=True):
                 self.assertEqual(len(b[0]), len(c[0]))

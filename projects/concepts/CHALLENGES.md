@@ -141,6 +141,12 @@ of the first long example. Compare the following inputs in the same order.
 - **Repeated** repeats its first character to match the group's full length.
 - **Packed** inserts the whole group.
 
+The space and double-space tokens can produce identical repeated inputs.
+If that happens, move the later group's first token to its end in all
+three arms. This preserves group membership and insertion lengths for
+the packed and repeated arms. The first collision occurs at seed 93,
+outside the reported seeds 0–59.
+
 Stop on the first contradiction that eliminates every survivor. The primary
 follow-up compares packed and repeated at four answers. We evaluate these
 policies on the known tasks and a second, separately authored panel of six

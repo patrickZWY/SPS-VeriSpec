@@ -33,12 +33,17 @@ def edits(anchor: Case, method: str, seed: int) -> list[Case]:
     s = anchor[0].strip()
     middle = len(s) // 2
     result = []
+    controls = set()
     for i in range(4):
-        block = "".join(tokens[i::4])
-        if method == "single":
-            block = tokens[i]
-        elif method == "repeated":
-            block = tokens[i][0] * len(block)
+        group = tokens[i::4]
+        length = sum(map(len, group))
+        # Only " " and "  " share a first character. Rotate the later
+        # group in all three arms if their length-matched controls collide.
+        if group[0][0] * length in controls:
+            group = group[1:] + group[:1]
+        repeated = group[0][0] * length
+        controls.add(repeated)
+        block = {"single": group[0], "repeated": repeated, "packed": "".join(group)}[method]
         result.append((s[:middle] + block + s[middle:],))
     return result
 
